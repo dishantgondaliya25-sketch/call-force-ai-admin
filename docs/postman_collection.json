@@ -1,0 +1,164 @@
+{
+  "info": {
+    "name": "Call Force AI - Super Admin API",
+    "description": "REST API collection for Call Force AI Super-Admin Platform (v1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@callforce.test\",\n  \"password\": \"Password@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"token\": \"1|exampleSanctumToken\",\n  \"token_type\": \"Bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Super Admin\",\n    \"email\": \"admin@callforce.test\",\n    \"role\": \"super_admin\"\n  }\n}"
+            }
+          ]
+        },
+        { "name": "Current User (/me)", "request": { "method": "GET", "url": "{{base_url}}/auth/me" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{base_url}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Analytics",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard" },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"kpis\": {\n    \"total_organizations\": 50,\n    \"active_organizations\": 42,\n    \"inactive_organizations\": 8,\n    \"active_ai_agents\": 145,\n    \"total_calls_this_month\": 3210,\n    \"total_revenue\": 84250.5,\n    \"total_cost\": 31820.1,\n    \"total_profit\": 52430.4\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Organizations",
+      "item": [
+        { "name": "List Organizations", "request": { "method": "GET", "url": "{{base_url}}/organizations?search=&status=active&page=1" } },
+        {
+          "name": "Create Organization",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Voice Labs\",\n  \"email\": \"ops@acme.test\",\n  \"phone_number\": \"+919876543210\",\n  \"status\": \"active\",\n  \"sms_enabled\": true,\n  \"call_transfer_enabled\": true,\n  \"caller_memory_enabled\": false,\n  \"concurrency_limit\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/organizations"
+          }
+        },
+        { "name": "Get Organization Details", "request": { "method": "GET", "url": "{{base_url}}/organizations/1" } },
+        {
+          "name": "Bulk Action",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"activate\",\n  \"ids\": [1, 2]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/organizations/bulk-action"
+          }
+        },
+        { "name": "Export Organizations CSV", "request": { "method": "GET", "url": "{{base_url}}/organizations/export" } }
+      ]
+    },
+    {
+      "name": "AI Agents",
+      "item": [
+        { "name": "List Agents", "request": { "method": "GET", "url": "{{base_url}}/agents?direction=outbound&call_type=sip" } },
+        {
+          "name": "Create Agent",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization_id\": 1,\n  \"name\": \"Aria Sales AI\",\n  \"phone_number\": \"+918000000001\",\n  \"voice\": \"Aria (Neural)\",\n  \"supported_languages\": [\"en-US\", \"hi-IN\"],\n  \"direction\": \"outbound\",\n  \"call_type\": \"sip\",\n  \"status\": \"active\",\n  \"call_transfer_enabled\": true,\n  \"transfer_phone_number\": \"+919876543211\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/agents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Packages & Payments",
+      "item": [
+        { "name": "List Packages", "request": { "method": "GET", "url": "{{base_url}}/packages" } },
+        {
+          "name": "Create Checkout Order",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization_id\": 1,\n  \"package_id\": 1,\n  \"gateway\": \"razorpay\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/payments/checkout"
+          }
+        },
+        { "name": "Complete Local Demo Payment", "request": { "method": "POST", "url": "{{base_url}}/payments/1/demo-complete" } },
+        {
+          "name": "Razorpay Webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-Razorpay-Signature", "value": "<hmac_sha256_signature>" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"payment.captured\",\n  \"event_id\": \"evt_demo_001\",\n  \"payload\": {\n    \"payment\": {\n      \"entity\": {\n        \"id\": \"pay_demo_001\",\n        \"order_id\": \"order_demo_001\",\n        \"amount\": 99900,\n        \"currency\": \"INR\",\n        \"notes\": { \"payment_reference\": \"PAY-XXXXXXXXXX\" }\n      }\n    }\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/webhooks/payments/razorpay"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finance",
+      "item": [
+        { "name": "Calling Ledger", "request": { "method": "GET", "url": "{{base_url}}/finance/ledger?pnl_filter=profit_only" } },
+        { "name": "Organization-wise Totals", "request": { "method": "GET", "url": "{{base_url}}/finance/organizations" } },
+        { "name": "Export Ledger CSV", "request": { "method": "GET", "url": "{{base_url}}/finance/export" } }
+      ]
+    },
+    {
+      "name": "Campaigns",
+      "item": [
+        { "name": "List Campaigns", "request": { "method": "GET", "url": "{{base_url}}/campaigns" } },
+        { "name": "Campaign Details & Progress", "request": { "method": "GET", "url": "{{base_url}}/campaigns/1" } },
+        { "name": "Start Campaign", "request": { "method": "POST", "url": "{{base_url}}/campaigns/1/start" } },
+        { "name": "Pause Campaign", "request": { "method": "POST", "url": "{{base_url}}/campaigns/1/pause" } },
+        { "name": "Resume Campaign", "request": { "method": "POST", "url": "{{base_url}}/campaigns/1/resume" } },
+        { "name": "Stop Campaign", "request": { "method": "POST", "url": "{{base_url}}/campaigns/1/stop" } },
+        { "name": "Export Campaign CSV", "request": { "method": "GET", "url": "{{base_url}}/campaigns/1/export" } }
+      ]
+    }
+  ]
+}
